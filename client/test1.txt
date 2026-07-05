@@ -1,0 +1,22 @@
+TCP File Transfer Project
+=========================
+
+This is a test file for the RETR command.
+
+If you are reading this after downloading the file,
+then the retrieve function is working correctly.
+
+Line 1
+Line 2
+Line 3
+Line 4
+Line 5
+
+ABCDEFGHIJKLMNOPQRSTUVWXYZ
+abcdefghijklmnopqrstuvwxyz
+0123456789
+
+Special characters:
+! @ # $ % ^ & * ( ) - _ = + [ ] { } ; : ' " , . < > / ? \ |
+
+End of file.
