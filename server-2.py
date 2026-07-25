@@ -2,9 +2,14 @@ import socket
 import sys
 import threading
 import os
+from cryptography.hazmat.primitives.asymmetric import rsa, padding
+from cryptography.hazmat.primitives import hashes, serialization
 
 clients = {}
 clients_lock = threading.Lock()
+server_private_key = None
+server_public_key = None
+server_public_bytes = None
 
 # send a message to everyone logged in
 def broadcast_message(sender, msg):
@@ -48,8 +53,8 @@ def handle_client(control_conn, addr):
         data_socket.listen(1)
 
         # send data port back to client control connection
-        response = f"200\n\n{data_port}"
-        control_conn.sendall(response.encode('utf-8'))
+        response = f"200\n\n{data_port}\n\n".encode("utf-8") + server_public_bytes
+        control_conn.sendall(response)
 
         # accept connection on the new data port
         data_conn, data_addr = data_socket.accept()
@@ -226,15 +231,36 @@ def handle_client(control_conn, addr):
             broadcast_notification("quit", username)
 
 def main():
+    
+    global server_private_key, server_public_key, server_public_bytes
+    
+    
+    print("Starting server...")
+    print("Creating server socket")
+    print("Creating RSA keypair")
+
+    server_private_key = rsa.generate_private_key(
+        public_exponent=65537,
+        key_size=2048
+    )
+    server_public_key = server_private_key.public_key()
+    print("RSA keypair created")
+
+
+    server_public_bytes = server_public_key.public_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PublicFormat.SubjectPublicKeyInfo
+    )
+    
+    
+    
+    
     if len(sys.argv) < 2:
         print("Usage: python server.py <port>")
         sys.exit(1)
 
     port = int(sys.argv[1])
 
-    print("Starting server...")
-    print("Creating server socket")
-    
     server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     

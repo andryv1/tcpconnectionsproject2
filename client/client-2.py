@@ -2,9 +2,12 @@ import socket
 import sys
 import threading
 import time
+from cryptography.hazmat.primitives.asymmetric import rsa, padding
+from cryptography.hazmat.primitives import hashes, serialization
 
 response_received = threading.Event()
 response_received.set()
+
 
 last_command = None
 last_filename = None
